@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Signal Analytics Lab</title>
-    <meta name="description" content="Multi-factor signal analytics and model performance monitoring platform">
+    <title>LNG Monitor</title>
+    <meta name="description" content="LNG pipeline flow monitoring and analytics dashboard">
     <meta name="theme-color" content="#3b82f6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -230,7 +230,7 @@
 <body>
     <header class="header">
         <div class="header-left">
-            <div class="logo">SAL Monitor</div>
+            <div class="logo">LNG Monitor</div>
             <span class="version-badge">v2.1</span>
             <span class="regime-badge regime-RANGING" id="headerRegime">⏳</span>
         </div>
@@ -242,8 +242,8 @@
 
     <div class="container">
         <div class="kpi-row">
-            <div class="kpi-card"><div class="kpi-label">Input Signal</div><div class="kpi-value" id="kpiPrice">--</div><div class="kpi-sub" id="kpiPriceSub">--</div></div>
-            <div class="kpi-card"><div class="kpi-label">Prediction</div><div class="kpi-value" id="kpiSignal">--</div><div class="kpi-sub" id="kpiSignalSub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Flow Rate</div><div class="kpi-value" id="kpiPrice">--</div><div class="kpi-sub" id="kpiPriceSub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Status</div><div class="kpi-value" id="kpiSignal">--</div><div class="kpi-sub" id="kpiSignalSub">--</div></div>
             <div class="kpi-card"><div class="kpi-label">Model State</div><div class="kpi-value" id="kpiRegime">--</div><div class="kpi-sub" id="kpiRegimeSub">--</div></div>
             <div class="kpi-card"><div class="kpi-label">Score</div><div class="kpi-value" id="kpiEquity">--</div><div class="kpi-sub" id="kpiEquitySub">--</div></div>
             <div class="kpi-card"><div class="kpi-label">Accuracy</div><div class="kpi-value" id="kpiWinRate">--</div><div class="kpi-sub" id="kpiWinRateSub">--</div></div>
@@ -316,7 +316,7 @@
     </div>
 
     <div class="install-banner" id="installBanner">
-        <span>📲 Install SAL Monitor</span>
+        <span>📲 Install LNG Monitor</span>
         <div>
             <button onclick="installPWA()">Install</button>
             <button class="dismiss" onclick="dismissInstall()">Skip</button>

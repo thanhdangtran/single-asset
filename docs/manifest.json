@@ -1,7 +1,7 @@
 {
-    "name": "Signal Analytics Lab",
-    "short_name": "SAL Monitor",
-    "description": "Multi-factor signal analytics and model performance monitoring",
+    "name": "LNG Monitor",
+    "short_name": "LNG Monitor",
+    "description": "LNG pipeline flow monitoring and analytics dashboard",
     "start_url": "./",
     "display": "standalone",
     "background_color": "#0a0e1a",
