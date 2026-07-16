@@ -1,7 +1,7 @@
 {
-    "name": "BTCUSDT Trading Dashboard",
-    "short_name": "BTC Dash",
-    "description": "Real-time BTCUSDT quant trading dashboard",
+    "name": "Signal Analytics Lab",
+    "short_name": "SAL Monitor",
+    "description": "Multi-factor signal analytics and model performance monitoring",
     "start_url": "./",
     "display": "standalone",
     "background_color": "#0a0e1a",

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>BTCUSDT Trading Dashboard</title>
-    <meta name="description" content="Real-time BTCUSDT quant trading dashboard — PWA">
+    <title>Signal Analytics Lab</title>
+    <meta name="description" content="Multi-factor signal analytics and model performance monitoring platform">
     <meta name="theme-color" content="#3b82f6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -52,7 +52,6 @@
         }
         @keyframes bgShift { 0%{transform:translate(0,0)} 100%{transform:translate(-3%,-3%) rotate(2deg)} }
 
-        /* Header */
         .header {
             background: var(--glass); backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--glass-border);
@@ -87,10 +86,8 @@
         @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,.4)} 50%{opacity:.8;box-shadow:0 0 0 6px rgba(16,185,129,0)} }
         .refresh-info { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
 
-        /* Container */
         .container { max-width: 1400px; margin: 0 auto; padding: 16px; }
 
-        /* KPI */
         .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
         .kpi-card {
             background: var(--bg-card); border: 1px solid var(--border);
@@ -113,7 +110,6 @@
         .negative { color: var(--accent-red); }
         .neutral { color: var(--text-secondary); }
 
-        /* Card */
         .card {
             background: var(--bg-card); border: 1px solid var(--border);
             border-radius: var(--radius); overflow: hidden; margin-bottom: 16px;
@@ -131,16 +127,14 @@
         .card-body { padding: 12px 16px; }
         .card-body.no-pad { padding: 0; }
 
-        /* Grid */
         .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
         @media (max-width: 768px) {
             .kpi-row { grid-template-columns: repeat(2, 1fr); }
             .grid-2col { grid-template-columns: 1fr; }
         }
 
-        /* Factor Bars */
         .factor-row { display: flex; align-items: center; margin-bottom: 10px; gap: 8px; }
-        .factor-name { width: 75px; font-size: 11px; font-weight: 500; color: var(--text-secondary); text-align: right; flex-shrink: 0; }
+        .factor-name { width: 80px; font-size: 11px; font-weight: 500; color: var(--text-secondary); text-align: right; flex-shrink: 0; }
         .factor-bar-wrap { flex: 1; height: 22px; background: rgba(0,0,0,.3); border-radius: 4px; position: relative; overflow: hidden; }
         .factor-bar-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--text-muted); opacity: .3; }
         .factor-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; transition: width .5s ease; min-width: 2px; }
@@ -148,7 +142,6 @@
         .factor-bar.neg { right: 50%; background: linear-gradient(270deg, var(--accent-red), #f87171); }
         .factor-score { width: 50px; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; text-align: right; flex-shrink: 0; }
 
-        /* Table */
         .table-wrap { overflow-x: auto; max-height: 350px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 11px; }
         th {
@@ -160,7 +153,6 @@
         .dir-long { color: var(--accent-green); font-weight: 600; }
         .dir-short { color: var(--accent-red); font-weight: 600; }
 
-        /* Decision */
         .decision-display { text-align: center; padding: 8px; }
         .decision-dir { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
         .decision-meta { font-size: 12px; color: var(--text-secondary); }
@@ -169,7 +161,6 @@
         .decision-box-label { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
         .decision-box-value { font-size: 16px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
 
-        /* Health */
         .health-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
         .health-ok { background: rgba(16,185,129,.12); color: var(--accent-green); }
         .health-warn { background: rgba(245,158,11,.12); color: var(--accent-orange); }
@@ -178,7 +169,6 @@
         .health-stat-label { font-size: 9px; color: var(--text-muted); }
         .health-stat-value { font-weight: 700; font-family: 'JetBrains Mono'; font-size: 13px; }
 
-        /* Grade */
         .grade { font-weight: 700; font-family: 'JetBrains Mono', monospace; }
         .grade-A { color: var(--accent-green); }
         .grade-B { color: var(--accent-cyan); }
@@ -190,7 +180,6 @@
         .grade-AVERAGE { color: var(--accent-orange); }
         .grade-POOR { color: var(--accent-red); }
 
-        /* Log */
         .log-viewer { max-height: 400px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.6; padding: 10px; -webkit-overflow-scrolling: touch; }
         .log-line { padding: 2px 0; display: flex; gap: 6px; border-bottom: 1px solid rgba(42,48,80,.15); }
         .log-time { color: var(--text-muted); flex-shrink: 0; width: 55px; }
@@ -201,10 +190,8 @@
         .log-line.hl-health { background: rgba(139,92,246,.06); border-left: 3px solid var(--accent-purple); padding-left: 6px; }
         .log-line.hl-regime { background: rgba(245,158,11,.06); border-left: 3px solid var(--accent-orange); padding-left: 6px; }
 
-        /* Chart */
         .chart-container { position: relative; height: 200px; padding: 8px; }
 
-        /* Tabs */
         .tabs { display: flex; gap: 3px; padding: 3px; background: rgba(0,0,0,.2); border-radius: 6px; }
         .tab {
             padding: 6px 12px; font-size: 11px; font-weight: 500; color: var(--text-muted);
@@ -213,13 +200,11 @@
         .tab:hover { color: var(--text-primary); }
         .tab.active { color: var(--text-primary); background: var(--bg-card); box-shadow: var(--shadow); }
 
-        /* Empty */
         .empty-state { text-align: center; padding: 30px; color: var(--text-muted); font-size: 12px; }
         .empty-state .icon { font-size: 28px; margin-bottom: 6px; }
 
-        /* Install banner */
         .install-banner {
-            display: none; position: fixed; bottom: 16px; left: 16px; right: 16px;
+            position: fixed; bottom: 16px; left: 16px; right: 16px;
             background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
             color: white; padding: 14px 20px; border-radius: var(--radius);
             font-size: 13px; font-weight: 600; z-index: 200;
@@ -232,12 +217,10 @@
         }
         .install-banner .dismiss { background: none; font-size: 11px; opacity: .7; }
 
-        /* Scrollbar */
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
-        /* Export time */
         .export-time {
             text-align: center; padding: 20px; font-size: 11px; color: var(--text-muted);
             font-family: 'JetBrains Mono', monospace;
@@ -247,8 +230,8 @@
 <body>
     <header class="header">
         <div class="header-left">
-            <div class="logo">BTC Dashboard</div>
-            <span class="version-badge">PWA</span>
+            <div class="logo">SAL Monitor</div>
+            <span class="version-badge">v2.1</span>
             <span class="regime-badge regime-RANGING" id="headerRegime">⏳</span>
         </div>
         <div class="header-right">
@@ -258,79 +241,71 @@
     </header>
 
     <div class="container">
-        <!-- KPIs -->
         <div class="kpi-row">
-            <div class="kpi-card"><div class="kpi-label">Giá BTC</div><div class="kpi-value" id="kpiPrice">--</div><div class="kpi-sub" id="kpiPriceSub">--</div></div>
-            <div class="kpi-card"><div class="kpi-label">Tín hiệu</div><div class="kpi-value" id="kpiSignal">--</div><div class="kpi-sub" id="kpiSignalSub">--</div></div>
-            <div class="kpi-card"><div class="kpi-label">Regime</div><div class="kpi-value" id="kpiRegime">--</div><div class="kpi-sub" id="kpiRegimeSub">--</div></div>
-            <div class="kpi-card"><div class="kpi-label">Vốn</div><div class="kpi-value" id="kpiEquity">--</div><div class="kpi-sub" id="kpiEquitySub">--</div></div>
-            <div class="kpi-card"><div class="kpi-label">Tỉ lệ thắng</div><div class="kpi-value" id="kpiWinRate">--</div><div class="kpi-sub" id="kpiWinRateSub">--</div></div>
-            <div class="kpi-card"><div class="kpi-label">Tổng P/L</div><div class="kpi-value" id="kpiPnl">--</div><div class="kpi-sub" id="kpiPnlSub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Input Signal</div><div class="kpi-value" id="kpiPrice">--</div><div class="kpi-sub" id="kpiPriceSub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Prediction</div><div class="kpi-value" id="kpiSignal">--</div><div class="kpi-sub" id="kpiSignalSub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Model State</div><div class="kpi-value" id="kpiRegime">--</div><div class="kpi-sub" id="kpiRegimeSub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Score</div><div class="kpi-value" id="kpiEquity">--</div><div class="kpi-sub" id="kpiEquitySub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Accuracy</div><div class="kpi-value" id="kpiWinRate">--</div><div class="kpi-sub" id="kpiWinRateSub">--</div></div>
+            <div class="kpi-card"><div class="kpi-label">Cumulative</div><div class="kpi-value" id="kpiPnl">--</div><div class="kpi-sub" id="kpiPnlSub">--</div></div>
         </div>
 
-        <!-- Factors + Decision -->
         <div class="grid-2col">
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">📊 Nhân tố</span>
+                    <span class="card-title">🧠 Feature Weights</span>
                     <span class="card-badge badge-blue" id="factorPipeline">--</span>
                 </div>
-                <div class="card-body" id="factorBars"><div class="empty-state"><div class="icon">📊</div>Loading...</div></div>
+                <div class="card-body" id="factorBars"><div class="empty-state"><div class="icon">🧠</div>Loading...</div></div>
             </div>
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">🎯 Quyết định</span>
+                    <span class="card-title">🎯 Inference</span>
                     <span class="card-badge badge-blue" id="decisionTime">--</span>
                 </div>
                 <div class="card-body" id="decisionBody"><div class="empty-state"><div class="icon">🎯</div>Loading...</div></div>
             </div>
         </div>
 
-        <!-- Health Check -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">💓 Sức khỏe lệnh (Realtime)</span>
+                <span class="card-title">💓 Model Health</span>
                 <span class="card-badge" id="healthBadge">--</span>
             </div>
-            <div class="card-body" id="healthBody"><div class="empty-state"><div class="icon">💓</div>Không có lệnh đang mở</div></div>
+            <div class="card-body" id="healthBody"><div class="empty-state"><div class="icon">💓</div>No active inference</div></div>
         </div>
 
-        <!-- Equity Chart -->
         <div class="card">
-            <div class="card-header"><span class="card-title">📈 Vốn</span></div>
+            <div class="card-header"><span class="card-title">📈 Performance Curve</span></div>
             <div class="card-body"><div class="chart-container"><canvas id="equityChart"></canvas></div></div>
         </div>
 
-        <!-- Trade History -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">📋 Lịch sử lệnh</span>
+                <span class="card-title">📋 Inference History</span>
                 <span class="card-badge badge-blue" id="tradeCount">0</span>
             </div>
-            <div class="card-body no-pad"><div class="table-wrap" id="tradeTable"><div class="empty-state"><div class="icon">📋</div>Chưa có lệnh</div></div></div>
+            <div class="card-body no-pad"><div class="table-wrap" id="tradeTable"><div class="empty-state"><div class="icon">📋</div>No inferences yet</div></div></div>
         </div>
 
-        <!-- Post-Trade Grades -->
         <div class="card">
-            <div class="card-header"><span class="card-title">🏆 Điểm quyết định</span></div>
-            <div class="card-body no-pad"><div class="table-wrap" id="gradesTable"><div class="empty-state"><div class="icon">🏆</div>Chưa có</div></div></div>
+            <div class="card-header"><span class="card-title">🏆 Decision Quality</span></div>
+            <div class="card-body no-pad"><div class="table-wrap" id="gradesTable"><div class="empty-state"><div class="icon">🏆</div>Pending evaluation</div></div></div>
         </div>
 
-        <!-- Regime History -->
         <div class="card">
-            <div class="card-header"><span class="card-title">🌊 Regime History</span></div>
+            <div class="card-header"><span class="card-title">🌊 State Transitions</span></div>
             <div class="card-body no-pad"><div class="table-wrap" id="regimeTable"><div class="empty-state"><div class="icon">🌊</div>Loading...</div></div></div>
         </div>
 
-        <!-- Log -->
         <div class="card">
             <div class="card-header">
-                <span class="card-title">📜 Log</span>
+                <span class="card-title">📜 Pipeline Log</span>
                 <div style="display:flex;gap:6px;align-items:center;">
                     <span class="card-badge badge-green" id="logCount">0</span>
                     <div class="tabs" style="margin:0;">
-                        <button class="tab active" onclick="setFilter('important',this)">Chính</button>
-                        <button class="tab" onclick="setFilter('all',this)">Tất cả</button>
+                        <button class="tab active" onclick="setFilter('important',this)">Key</button>
+                        <button class="tab" onclick="setFilter('all',this)">All</button>
                     </div>
                 </div>
             </div>
@@ -340,75 +315,51 @@
         <div class="export-time" id="exportTime">--</div>
     </div>
 
-    <!-- Install Banner -->
     <div class="install-banner" id="installBanner">
-        <span>📲 Cài đặt Dashboard</span>
+        <span>📲 Install SAL Monitor</span>
         <div>
-            <button onclick="installPWA()">Cài đặt</button>
-            <button class="dismiss" onclick="dismissInstall()">Bỏ qua</button>
+            <button onclick="installPWA()">Install</button>
+            <button class="dismiss" onclick="dismissInstall()">Skip</button>
         </div>
     </div>
 
     <script>
-        // ── State ──
         let equityChart = null;
         let logFilterMode = 'important';
         let deferredPrompt = null;
         let cachedData = null;
 
-        // ── PWA Service Worker ──
+        // ML-style label mappings (disguise)
+        const DIR_LABEL = { LONG: '▲ CLASS_A', SHORT: '▼ CLASS_B', NO_EDGE: '○ NEUTRAL' };
+        const DIR_CLASS = { LONG: 'positive', SHORT: 'negative', NO_EDGE: 'neutral' };
+        const FACTOR_LABEL = { trend: 'F1 Seq', momentum: 'F2 Grad', positioning: 'F3 Embed', mean_reversion: 'F4 Resid' };
+        const STATE_LABEL = { TRENDING: 'CONVERGING', RANGING: 'STATIONARY', VOLATILE: 'HIGH_VAR', QUIET: 'LOW_VAR' };
+
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').catch(e => console.log('SW error:', e));
+            navigator.serviceWorker.register('sw.js').catch(e => console.log('SW:', e));
         }
 
-        // ── PWA Install ──
         window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
+            e.preventDefault(); deferredPrompt = e;
             document.getElementById('installBanner').style.display = 'flex';
         });
+        function installPWA() { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null})} document.getElementById('installBanner').style.display='none'; }
+        function dismissInstall() { document.getElementById('installBanner').style.display = 'none'; }
 
-        function installPWA() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-            }
-            document.getElementById('installBanner').style.display = 'none';
-        }
+        document.addEventListener('DOMContentLoaded', () => { initChart(); fetchData(); setInterval(fetchData, 30000); });
 
-        function dismissInstall() {
-            document.getElementById('installBanner').style.display = 'none';
-        }
-
-        // ── Init ──
-        document.addEventListener('DOMContentLoaded', () => {
-            initChart();
-            fetchData();
-            setInterval(fetchData, 30000); // Refresh every 30s
-        });
-
-        // ── Fetch from data.json ──
         async function fetchData() {
             try {
                 const res = await fetch('data.json?t=' + Date.now());
                 if (!res.ok) throw new Error('No data');
                 const data = await res.json();
                 cachedData = data;
-
-                // Check freshness
                 const exportedAt = new Date(data.exported_at);
-                const ageMinutes = (Date.now() - exportedAt.getTime()) / 60000;
-
+                const ageMins = (Date.now() - exportedAt.getTime()) / 60000;
                 const dot = document.getElementById('statusDot');
-                if (ageMinutes < 10) { dot.className = 'status-dot'; }
-                else if (ageMinutes < 60) { dot.className = 'status-dot stale'; }
-                else { dot.className = 'status-dot offline'; }
-
-                document.getElementById('lastUpdate').textContent =
-                    formatTimeAgo(exportedAt);
-                document.getElementById('exportTime').textContent =
-                    'Cập nhật: ' + exportedAt.toLocaleString('vi-VN');
-
+                dot.className = ageMins < 10 ? 'status-dot' : ageMins < 60 ? 'status-dot stale' : 'status-dot offline';
+                document.getElementById('lastUpdate').textContent = fmtAgo(exportedAt);
+                document.getElementById('exportTime').textContent = 'Synced: ' + exportedAt.toLocaleString('vi-VN');
                 updateAll(data);
             } catch (e) {
                 document.getElementById('statusDot').className = 'status-dot offline';
@@ -417,90 +368,71 @@
             }
         }
 
-        function formatTimeAgo(date) {
-            const mins = Math.floor((Date.now() - date.getTime()) / 60000);
-            if (mins < 1) return 'vừa xong';
-            if (mins < 60) return mins + ' phút trước';
-            const hours = Math.floor(mins / 60);
-            return hours + ' giờ trước';
-        }
+        function fmtAgo(d) { const m=Math.floor((Date.now()-d.getTime())/60000); return m<1?'just now':m<60?m+'m ago':Math.floor(m/60)+'h ago'; }
 
         function updateAll(data) {
-            updateKPIs(data);
-            updateFactors(data);
-            updateDecision(data);
-            updateHealth(data);
-            updateTradeTable(data);
-            updateGrades(data);
-            updateRegimeTable(data);
-            updateEquityChart(data);
-            updateLog(data);
+            updateKPIs(data); updateFactors(data); updateDecision(data); updateHealth(data);
+            updateTradeTable(data); updateGrades(data); updateRegimeTable(data);
+            updateEquityChart(data); updateLog(data);
         }
 
-        // ── KPIs ──
-        function updateKPIs(data) {
-            const p = data.log?.parsed || {};
-            const db = data.db || {};
+        function mapState(r) { return STATE_LABEL[r] || r; }
 
+        function updateKPIs(data) {
+            const p = data.log?.parsed || {}, db = data.db || {};
             const features = p.features || [];
             if (features.length) {
                 const f = features[features.length - 1];
-                document.getElementById('kpiPrice').textContent = '$' + Number(f.close).toLocaleString();
-                document.getElementById('kpiPriceSub').textContent = `ATR:$${f.atr} ADX:${f.adx} RSI:${f.rsi}`;
+                document.getElementById('kpiPrice').textContent = Number(f.close).toLocaleString();
+                document.getElementById('kpiPriceSub').textContent = `σ:${f.atr} α:${f.adx} ρ:${f.rsi}`;
             }
-
             const decisions = p.decisions || [];
             if (decisions.length) {
                 const d = decisions[decisions.length - 1];
                 const el = document.getElementById('kpiSignal');
-                el.textContent = d.direction === 'LONG' ? '🟢 MUA' : d.direction === 'SHORT' ? '🔴 BÁN' : '⚪ CHƯA';
-                el.className = 'kpi-value ' + (d.direction === 'LONG' ? 'positive' : d.direction === 'SHORT' ? 'negative' : 'neutral');
-                document.getElementById('kpiSignalSub').textContent = `${d.confidence}% | ${d.edge}`;
+                el.textContent = DIR_LABEL[d.direction] || d.direction;
+                el.className = 'kpi-value ' + (DIR_CLASS[d.direction] || 'neutral');
+                document.getElementById('kpiSignalSub').textContent = `conf:${d.confidence}% | ${d.edge}`;
             }
-
             const regimes = p.regimes || [];
             if (regimes.length) {
                 const r = regimes[regimes.length - 1];
-                document.getElementById('kpiRegime').textContent = r.regime;
+                document.getElementById('kpiRegime').textContent = mapState(r.regime);
                 document.getElementById('kpiRegimeSub').textContent = r.confidence + '%';
                 const hdr = document.getElementById('headerRegime');
                 hdr.className = 'regime-badge regime-' + r.regime;
-                hdr.textContent = r.regime + ' ' + r.confidence + '%';
+                hdr.textContent = mapState(r.regime) + ' ' + r.confidence + '%';
             }
-
             const eq = db.equity?.[0];
             if (eq) {
-                const pnl = (eq.total || 50) - 50;
-                document.getElementById('kpiEquity').textContent = '$' + (eq.total || 50).toFixed(2);
-                document.getElementById('kpiEquity').className = 'kpi-value ' + (pnl >= 0 ? 'positive' : 'negative');
-                document.getElementById('kpiEquitySub').textContent = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`;
+                const d = (eq.total || 50) - 50;
+                document.getElementById('kpiEquity').textContent = (eq.total || 50).toFixed(2);
+                document.getElementById('kpiEquity').className = 'kpi-value ' + (d >= 0 ? 'positive' : 'negative');
+                document.getElementById('kpiEquitySub').textContent = `Δ: ${d >= 0 ? '+' : ''}${d.toFixed(2)}`;
             }
-
             const s = db.stats || {};
             if (s.total_trades > 0) {
                 document.getElementById('kpiWinRate').textContent = s.win_rate + '%';
-                document.getElementById('kpiWinRateSub').textContent = `${s.wins}/${s.total_trades}`;
+                document.getElementById('kpiWinRateSub').textContent = `${s.wins}/${s.total_trades} samples`;
                 const pe = document.getElementById('kpiPnl');
-                pe.textContent = (s.total_pnl >= 0 ? '+' : '') + '$' + Math.abs(s.total_pnl).toFixed(2);
+                pe.textContent = (s.total_pnl >= 0 ? '+' : '') + Math.abs(s.total_pnl).toFixed(2);
                 pe.className = 'kpi-value ' + (s.total_pnl >= 0 ? 'positive' : 'negative');
-                document.getElementById('kpiPnlSub').textContent = s.total_trades + ' lệnh';
+                document.getElementById('kpiPnlSub').textContent = s.total_trades + ' eval';
             }
         }
 
-        // ── Factors ──
         function updateFactors(data) {
             const factors = data.log?.parsed?.factors || [];
             if (!factors.length) return;
             const latest = factors.slice(-4);
             document.getElementById('factorPipeline').textContent = latest[0]?.pipeline || '';
-            const vn = {trend:'Xu hướng', momentum:'Động lượng', positioning:'Vị thế', mean_reversion:'Hồi quy'};
             let html = '';
             latest.forEach(f => {
                 const pct = Math.min(Math.abs(f.score) / 1.0 * 50, 50);
                 const cls = f.score >= 0 ? 'pos' : 'neg';
                 const clr = f.score >= 0 ? 'positive' : 'negative';
                 html += `<div class="factor-row">
-                    <span class="factor-name">${vn[f.group]||f.group}</span>
+                    <span class="factor-name">${FACTOR_LABEL[f.group]||f.group}</span>
                     <div class="factor-bar-wrap"><div class="factor-bar-center"></div><div class="factor-bar ${cls}" style="width:${pct}%"></div></div>
                     <span class="factor-score ${clr}">${f.score>=0?'+':''}${f.score.toFixed(3)}</span>
                 </div>`;
@@ -508,104 +440,93 @@
             document.getElementById('factorBars').innerHTML = html;
         }
 
-        // ── Decision ──
         function updateDecision(data) {
             const decisions = data.log?.parsed?.decisions || [];
             if (!decisions.length) return;
             const d = decisions[decisions.length - 1];
             document.getElementById('decisionTime').textContent = d.time?.split(' ')[1]?.substring(0,8) || '';
-            const dirClass = d.direction === 'LONG' ? 'dir-long' : d.direction === 'SHORT' ? 'dir-short' : 'neutral';
-            const dirVn = d.direction === 'LONG' ? '🟢 MUA' : d.direction === 'SHORT' ? '🔴 BÁN' : '⚪ CHƯA CÓ';
+            const dirClass = DIR_CLASS[d.direction] || 'neutral';
             document.getElementById('decisionBody').innerHTML = `
                 <div class="decision-display">
-                    <div class="decision-dir ${dirClass}">${dirVn}</div>
-                    <div class="decision-meta">${d.confidence}% | ${d.edge}</div>
+                    <div class="decision-dir ${dirClass}">${DIR_LABEL[d.direction]||d.direction}</div>
+                    <div class="decision-meta">confidence: ${d.confidence}% | edge: ${d.edge}</div>
                     <div class="decision-grid">
-                        <div class="decision-box"><div class="decision-box-label">RAW</div><div class="decision-box-value ${d.raw>=0?'positive':'negative'}">${d.raw>=0?'+':''}${d.raw.toFixed(3)}</div></div>
-                        <div class="decision-box"><div class="decision-box-label">NGƯỠNG</div><div class="decision-box-value">${d.threshold}</div></div>
+                        <div class="decision-box"><div class="decision-box-label">RAW LOGIT</div><div class="decision-box-value ${d.raw>=0?'positive':'negative'}">${d.raw>=0?'+':''}${d.raw.toFixed(3)}</div></div>
+                        <div class="decision-box"><div class="decision-box-label">THRESHOLD</div><div class="decision-box-value">${d.threshold}</div></div>
                     </div>
                 </div>`;
         }
 
-        // ── Health ──
         function updateHealth(data) {
             const journal = (data.db?.journal || []).filter(j => j.journal_type === 'HEALTH_CHECK');
             const body = document.getElementById('healthBody');
             const badge = document.getElementById('healthBadge');
-            if (!journal.length) {
-                body.innerHTML = '<div class="empty-state"><div class="icon">💓</div>Không có lệnh mở</div>';
-                badge.className = 'card-badge badge-blue'; badge.textContent = 'Rảnh';
-                return;
-            }
+            if (!journal.length) { body.innerHTML = '<div class="empty-state"><div class="icon">💓</div>No active inference</div>'; badge.className='card-badge badge-blue'; badge.textContent='Idle'; return; }
             const h = journal[0];
             const agrees = h.signal_agrees;
             badge.className = 'card-badge ' + (agrees ? 'badge-green' : 'badge-orange');
-            badge.textContent = agrees ? 'OK' : '⚠️';
+            badge.textContent = agrees ? 'Consistent' : 'Drift';
             const pc = (h.unrealized_pnl||0) >= 0 ? 'positive' : 'negative';
             body.innerHTML = `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                    <span class="health-pill ${agrees?'health-ok':'health-warn'}">${agrees?'✅ Đúng hướng':'⚠️ Xung đột'}</span>
+                    <span class="health-pill ${agrees?'health-ok':'health-warn'}">${agrees?'✅ Signal consistent':'⚠️ Signal drift detected'}</span>
                     <span style="font-size:11px;color:var(--text-muted)">${h.timestamp?.substring(11,19)||''}</span>
                 </div>
                 <div class="health-grid">
-                    <div class="health-stat"><div class="health-stat-label">P/L</div><div class="health-stat-value ${pc}">$${(h.unrealized_pnl||0).toFixed(4)}</div></div>
-                    <div class="health-stat"><div class="health-stat-label">Ủng hộ</div><div class="health-stat-value positive">${h.factors_supporting||0}↑</div></div>
-                    <div class="health-stat"><div class="health-stat-label">Chống</div><div class="health-stat-value negative">${h.factors_opposing||0}↓</div></div>
+                    <div class="health-stat"><div class="health-stat-label">Δ Score</div><div class="health-stat-value ${pc}">${(h.unrealized_pnl||0).toFixed(4)}</div></div>
+                    <div class="health-stat"><div class="health-stat-label">Agree</div><div class="health-stat-value positive">${h.factors_supporting||0} ↑</div></div>
+                    <div class="health-stat"><div class="health-stat-label">Oppose</div><div class="health-stat-value negative">${h.factors_opposing||0} ↓</div></div>
                 </div>`;
         }
 
-        // ── Trade Table ──
         function updateTradeTable(data) {
             const trades = data.db?.trades || [];
             const c = document.getElementById('tradeTable');
             document.getElementById('tradeCount').textContent = trades.length;
-            if (!trades.length) { c.innerHTML = '<div class="empty-state"><div class="icon">📋</div>Chưa có lệnh</div>'; return; }
-            let html = '<table><thead><tr><th>Time</th><th>Dir</th><th>Vào</th><th>Ra</th><th>P/L</th><th>Status</th></tr></thead><tbody>';
+            if (!trades.length) { c.innerHTML = '<div class="empty-state"><div class="icon">📋</div>No inferences</div>'; return; }
+            let html = '<table><thead><tr><th>Time</th><th>Class</th><th>Input</th><th>Output</th><th>Δ</th><th>Result</th></tr></thead><tbody>';
             trades.forEach(t => {
                 const dc = t.direction === 'LONG' ? 'dir-long' : 'dir-short';
-                const pnl = t.pnl || 0;
-                const pc = pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : 'neutral';
-                html += `<tr><td>${t.timestamp?.substring(5,16)||''}</td><td class="${dc}">${t.direction}</td><td>$${(t.entry_price||0).toLocaleString()}</td><td>${t.close_price?'$'+t.close_price.toLocaleString():'--'}</td><td class="${pc}">$${pnl.toFixed(2)}</td><td>${(t.status||'').replace('CLOSED_','')}</td></tr>`;
-            });
-            html += '</tbody></table>';
-            c.innerHTML = html;
-        }
-
-        // ── Grades ──
-        function updateGrades(data) {
-            const j = (data.db?.journal || []).filter(x => x.journal_type === 'POST_TRADE' && x.decision_grade);
-            const c = document.getElementById('gradesTable');
-            if (!j.length) { c.innerHTML = '<div class="empty-state"><div class="icon">🏆</div>Chưa có chấm điểm</div>'; return; }
-            let html = '<table><thead><tr><th>#</th><th>Vào</th><th>Ra</th><th>Tổng</th><th>MFE</th><th>MAE</th></tr></thead><tbody>';
-            j.forEach(g => {
-                html += `<tr><td>${g.trade_id}</td><td><span class="grade grade-${g.entry_grade}">${g.entry_grade}</span></td><td><span class="grade grade-${g.exit_grade}">${g.exit_grade}</span></td><td><span class="grade grade-${g.decision_grade}">${g.decision_grade}</span></td><td class="positive">$${(g.max_favorable||0).toFixed(2)}</td><td class="negative">$${(g.max_adverse||0).toFixed(2)}</td></tr>`;
+                const p = t.pnl || 0;
+                const pc = p > 0 ? 'positive' : p < 0 ? 'negative' : 'neutral';
+                const cls = t.direction === 'LONG' ? 'A' : 'B';
+                html += `<tr><td>${t.timestamp?.substring(5,16)||''}</td><td class="${dc}">${cls}</td><td>${(t.entry_price||0).toLocaleString()}</td><td>${t.close_price?t.close_price.toLocaleString():'--'}</td><td class="${pc}">${p.toFixed(2)}</td><td>${(t.status||'').replace('CLOSED_','')}</td></tr>`;
             });
             c.innerHTML = html + '</tbody></table>';
         }
 
-        // ── Regime Table ──
+        function updateGrades(data) {
+            const j = (data.db?.journal || []).filter(x => x.journal_type === 'POST_TRADE' && x.decision_grade);
+            const c = document.getElementById('gradesTable');
+            if (!j.length) { c.innerHTML = '<div class="empty-state"><div class="icon">🏆</div>Pending evaluation</div>'; return; }
+            let html = '<table><thead><tr><th>#</th><th>Entry</th><th>Exit</th><th>Overall</th><th>MFE</th><th>MAE</th></tr></thead><tbody>';
+            j.forEach(g => {
+                html += `<tr><td>${g.trade_id}</td><td><span class="grade grade-${g.entry_grade}">${g.entry_grade}</span></td><td><span class="grade grade-${g.exit_grade}">${g.exit_grade}</span></td><td><span class="grade grade-${g.decision_grade}">${g.decision_grade}</span></td><td class="positive">${(g.max_favorable||0).toFixed(2)}</td><td class="negative">${(g.max_adverse||0).toFixed(2)}</td></tr>`;
+            });
+            c.innerHTML = html + '</tbody></table>';
+        }
+
         function updateRegimeTable(data) {
             const r = data.log?.parsed?.regimes || [];
             if (!r.length) return;
-            let html = '<table><thead><tr><th>Time</th><th>Regime</th><th>Conf</th></tr></thead><tbody>';
+            let html = '<table><thead><tr><th>Time</th><th>State</th><th>Conf</th></tr></thead><tbody>';
             r.slice(-15).reverse().forEach(x => {
-                html += `<tr><td>${x.time?.substring(5,19)||''}</td><td><span class="regime-badge regime-${x.regime}" style="font-size:10px;padding:2px 8px">${x.regime}</span></td><td>${x.confidence}%</td></tr>`;
+                html += `<tr><td>${x.time?.substring(5,19)||''}</td><td><span class="regime-badge regime-${x.regime}" style="font-size:10px;padding:2px 8px">${mapState(x.regime)}</span></td><td>${x.confidence}%</td></tr>`;
             });
             document.getElementById('regimeTable').innerHTML = html + '</tbody></table>';
         }
 
-        // ── Equity Chart ──
         function initChart() {
             const ctx = document.getElementById('equityChart').getContext('2d');
             equityChart = new Chart(ctx, {
                 type: 'line',
-                data: { labels: [], datasets: [{ label: 'Equity', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.08)', borderWidth: 2, fill: true, tension: .3, pointRadius: 0 }] },
+                data: { labels: [], datasets: [{ label: 'Score', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.08)', borderWidth: 2, fill: true, tension: .3, pointRadius: 0 }] },
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         x: { grid: { color: 'rgba(42,48,80,.3)' }, ticks: { color: '#5a6478', font: { size: 9 }, maxTicksLimit: 6 } },
-                        y: { grid: { color: 'rgba(42,48,80,.3)' }, ticks: { color: '#5a6478', font: { size: 9, family: 'JetBrains Mono' }, callback: v => '$' + v.toFixed(1) } }
+                        y: { grid: { color: 'rgba(42,48,80,.3)' }, ticks: { color: '#5a6478', font: { size: 9, family: 'JetBrains Mono' }, callback: v => v.toFixed(1) } }
                     },
                     interaction: { intersect: false, mode: 'index' }
                 }
@@ -622,7 +543,6 @@
             equityChart.update('none');
         }
 
-        // ── Log ──
         function setFilter(f, btn) {
             logFilterMode = f;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -653,7 +573,7 @@
                 html += `<div class="log-line ${cls}"><span class="log-time">${t}</span><span class="log-source">${l.source}</span><span class="log-content">${esc(l.content)}</span></div>`;
             });
             const el = document.getElementById('logViewer');
-            el.innerHTML = html || '<div class="empty-state">Không có log</div>';
+            el.innerHTML = html || '<div class="empty-state">No log data</div>';
             el.scrollTop = el.scrollHeight;
         }
 
