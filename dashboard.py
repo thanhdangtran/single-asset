@@ -248,6 +248,98 @@ def query_db():
     return result
 
 
+def run_scan():
+    """Run a fresh pipeline scan (like /scan) + export data.json."""
+    scan_result = {"status": "error", "message": "unknown"}
+
+    try:
+        from data.fetcher import BinanceFetcher
+        from data.features import FeatureComputer
+        from risk.engine import RiskEngine
+        from core.pipeline import Pipeline
+        from core.database import init_db, get_session
+        from core.models import Event
+        from export_data import export
+
+        init_db()
+
+        # Create standalone pipeline
+        fetcher = BinanceFetcher()
+        fc = FeatureComputer(fetcher)
+
+        equity = 50.0
+        try:
+            session = get_session()
+            from core.models import EquitySnapshot
+            snap = session.query(EquitySnapshot).order_by(
+                EquitySnapshot.timestamp.desc()
+            ).first()
+            if snap:
+                equity = snap.total
+            session.close()
+        except Exception:
+            pass
+
+        risk = RiskEngine(equity)
+        pipeline = Pipeline(fc, risk)
+
+        # Run the pipeline
+        result = pipeline.run()
+
+        # Build response
+        scan_result = {
+            "status": "ok",
+            "eval_id": result.eval_id,
+            "timestamp": result.timestamp.isoformat(),
+            "skipped": result.skipped,
+            "skip_reason": result.skip_reason,
+        }
+
+        if result.features:
+            scan_result["features"] = {
+                "close": result.features.close_1h,
+                "atr": result.features.atr_1h,
+                "adx": result.features.adx_1h,
+                "rsi": result.features.rsi_1h,
+            }
+
+        if result.regime:
+            scan_result["regime"] = {
+                "regime": result.regime.regime,
+                "confidence": result.regime.confidence,
+            }
+
+        if result.decision:
+            scan_result["decision"] = {
+                "direction": result.decision.direction,
+                "confidence": result.decision.confidence,
+                "edge": result.decision.edge,
+                "raw_score": result.decision.raw_score,
+            }
+
+        if result.trade_setup:
+            scan_result["trade_setup"] = {
+                "direction": result.trade_setup.direction,
+                "leverage": result.trade_setup.leverage,
+                "entry": result.trade_setup.entry_price,
+                "sl": result.trade_setup.sl_price,
+                "tp": result.trade_setup.tp_price,
+            }
+
+        # Export fresh data.json
+        export()
+
+        # Also return full dashboard data
+        scan_result["log"] = parse_log_tail()
+        scan_result["db"] = query_db()
+        scan_result["exported_at"] = datetime.now(timezone.utc).isoformat()
+
+    except Exception as e:
+        scan_result = {"status": "error", "message": str(e)}
+
+    return scan_result
+
+
 class DashboardHandler(SimpleHTTPRequestHandler):
     """HTTP handler for dashboard API + static files."""
 
@@ -269,8 +361,16 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 "server_time": datetime.now(timezone.utc).isoformat(),
             }
             self._json_response(data)
+        elif path == "/api/scan":
+            self._json_response(run_scan())
         else:
             self.send_error(404)
+
+    def do_OPTIONS(self):
+        """Handle CORS preflight for PWA on GitHub Pages."""
+        self.send_response(204)
+        self._cors_headers()
+        self.end_headers()
 
     def _serve_html(self):
         try:
@@ -289,9 +389,14 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", len(body))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self._cors_headers()
         self.end_headers()
         self.wfile.write(body)
+
+    def _cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "*")
 
     def log_message(self, format, *args):
         pass  # Suppress HTTP logs

@@ -360,11 +360,39 @@
         function installPWA() { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null})} document.getElementById('installBanner').style.display='none'; }
         function dismissInstall() { document.getElementById('installBanner').style.display = 'none'; }
 
+        const LOCAL_API = 'http://localhost:8050';
+
         async function manualReload() {
             const btn = document.getElementById('reloadBtn');
             btn.classList.add('spinning');
-            document.getElementById('lastUpdate').textContent = 'Syncing...';
-            await fetchData();
+            document.getElementById('lastUpdate').textContent = 'Scanning...';
+
+            try {
+                // Try live scan via local dashboard server (like /scan)
+                const res = await fetch(LOCAL_API + '/api/scan', { signal: AbortSignal.timeout(15000) });
+                if (!res.ok) throw new Error('scan failed');
+                const data = await res.json();
+
+                if (data.status === 'ok') {
+                    // Use the fresh scan data directly
+                    cachedData = data;
+                    updateAll(data);
+
+                    const dot = document.getElementById('statusDot');
+                    dot.className = 'status-dot';
+                    document.getElementById('lastUpdate').textContent = 'Live scan OK';
+                    document.getElementById('exportTime').textContent =
+                        'Live scan: ' + new Date().toLocaleString('vi-VN');
+                } else {
+                    document.getElementById('lastUpdate').textContent = 'Scan: ' + (data.message || 'error');
+                    await fetchData(); // fallback
+                }
+            } catch (e) {
+                // Local server not reachable — just refresh data.json
+                console.log('Local scan unavailable, fetching cached data:', e.message);
+                await fetchData();
+            }
+
             setTimeout(() => btn.classList.remove('spinning'), 800);
         }
 
