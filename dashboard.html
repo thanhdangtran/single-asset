@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BTCUSDT Trading Dashboard</title>
+    <meta name="description" content="Real-time BTCUSDT quant trading dashboard with live log monitoring">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f35;
+            --bg-card-hover: #1e2440;
+            --border: #2a3050;
+            --text-primary: #e8eaf0;
+            --text-secondary: #8892a8;
+            --text-muted: #5a6478;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --glass: rgba(26, 31, 53, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background gradient animation */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.04) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(6, 182, 212, 0.03) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgShift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-5%, -5%) rotate(3deg); }
+        }
+
+        /* ── Header ── */
+        .header {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .version-badge {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-blue);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+            display: inline-block;
+        }
+
+        .status-dot.offline { background: var(--accent-red); animation: none; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+
+        .refresh-info {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ── Main Layout ── */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* ── KPI Row ── */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .kpi-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+        .kpi-card:nth-child(2)::before { background: linear-gradient(90deg, var(--accent-green), #34d399); }
+        .kpi-card:nth-child(3)::before { background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+        .kpi-card:nth-child(4)::before { background: linear-gradient(90deg, var(--accent-orange), #fbbf24); }
+        .kpi-card:nth-child(5)::before { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); }
+        .kpi-card:nth-child(6)::before { background: linear-gradient(90deg, var(--accent-red), var(--accent-orange)); }
+
+        .kpi-card:hover { border-color: rgba(59, 130, 246, 0.3); transform: translateY(-2px); }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .positive { color: var(--accent-green); }
+        .negative { color: var(--accent-red); }
+        .neutral { color: var(--text-secondary); }
+
+        /* ── Grid Layout ── */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .grid-3col {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .grid-3col { grid-template-columns: 1fr; }
+            .grid-2col { grid-template-columns: 1fr; }
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .card:hover { border-color: rgba(59, 130, 246, 0.2); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .icon {
+            font-size: 16px;
+        }
+
+        .card-badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+        .badge-red { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .badge-blue { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+        .badge-orange { background: rgba(245, 158, 11, 0.15); color: var(--accent-orange); }
+        .badge-purple { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+
+        .card-body {
+            padding: 16px 20px;
+        }
+
+        .card-body.no-pad { padding: 0; }
+
+        /* ── Table ── */
+        .table-wrap {
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 11px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        td {
+            padding: 10px 14px;
+            border-top: 1px solid rgba(42, 48, 80, 0.5);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            white-space: nowrap;
+        }
+
+        tr:hover td { background: rgba(59, 130, 246, 0.04); }
+
+        .dir-long { color: var(--accent-green); font-weight: 600; }
+        .dir-short { color: var(--accent-red); font-weight: 600; }
+        .dir-none { color: var(--text-muted); }
+
+        /* ── Factor Bars ── */
+        .factor-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .factor-name {
+            width: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .factor-bar-wrap {
+            flex: 1;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .factor-bar-center {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--text-muted);
+            opacity: 0.3;
+        }
+
+        .factor-bar {
+            position: absolute;
+            top: 2px;
+            bottom: 2px;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            min-width: 2px;
+        }
+
+        .factor-bar.positive {
+            left: 50%;
+            background: linear-gradient(90deg, var(--accent-green), #34d399);
+        }
+
+        .factor-bar.negative {
+            right: 50%;
+            background: linear-gradient(270deg, var(--accent-red), #f87171);
+        }
+
+        .factor-score {
+            width: 55px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .factor-weight {
+            width: 35px;
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* ── Log Viewer ── */
+        .log-viewer {
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.7;
+            padding: 16px;
+        }
+
+        .log-line {
+            padding: 2px 0;
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid rgba(42, 48, 80, 0.2);
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            flex-shrink: 0;
+            width: 80px;
+        }
+
+        .log-source {
+            color: var(--accent-cyan);
+            flex-shrink: 0;
+            width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .log-content {
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .log-line.highlight-decision { background: rgba(59, 130, 246, 0.08); border-left: 3px solid var(--accent-blue); padding-left: 8px; }
+        .log-line.highlight-trade { background: rgba(16, 185, 129, 0.08); border-left: 3px solid var(--accent-green); padding-left: 8px; }
+        .log-line.highlight-health { background: rgba(139, 92, 246, 0.06); border-left: 3px solid var(--accent-purple); padding-left: 8px; }
+        .log-line.highlight-error { background: rgba(239, 68, 68, 0.08); border-left: 3px solid var(--accent-red); padding-left: 8px; }
+        .log-line.highlight-regime { background: rgba(245, 158, 11, 0.06); border-left: 3px solid var(--accent-orange); padding-left: 8px; }
+
+        /* ── Chart ── */
+        .chart-container {
+            position: relative;
+            height: 220px;
+            padding: 12px;
+        }
+
+        /* ── Regime Badge ── */
+        .regime-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .regime-TRENDING { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+        .regime-RANGING { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+        .regime-VOLATILE { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .regime-QUIET { background: rgba(107, 114, 128, 0.15); color: var(--text-muted); }
+
+        /* ── Grade System ── */
+        .grade { font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .grade-A { color: var(--accent-green); }
+        .grade-B { color: var(--accent-cyan); }
+        .grade-C { color: var(--accent-orange); }
+        .grade-D { color: var(--accent-red); }
+        .grade-F { color: #dc2626; }
+        .grade-EXCELLENT { color: var(--accent-green); }
+        .grade-GOOD { color: var(--accent-cyan); }
+        .grade-AVERAGE { color: var(--accent-orange); }
+        .grade-POOR { color: var(--accent-red); }
+
+        /* ── Health Indicator ── */
+        .health-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .health-ok { background: rgba(16, 185, 129, 0.12); color: var(--accent-green); }
+        .health-warn { background: rgba(245, 158, 11, 0.12); color: var(--accent-orange); }
+        .health-danger { background: rgba(239, 68, 68, 0.12); color: var(--accent-red); }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+        }
+
+        .tab:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+        .tab.active { color: var(--text-primary); background: var(--bg-card); box-shadow: var(--shadow); }
+
+        /* ── Empty State ── */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ── Section title ── */
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .full-width { grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">BTCUSDT Dashboard</div>
+            <span class="version-badge">V2.1</span>
+            <span class="regime-badge regime-RANGING" id="headerRegime">⏳ Loading...</span>
+        </div>
+        <div class="header-right">
+            <span class="refresh-info" id="lastUpdate">--</span>
+            <span><span class="status-dot" id="statusDot"></span></span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- KPI Row -->
+        <div class="kpi-row" id="kpiRow">
+            <div class="kpi-card">
+                <div class="kpi-label">Giá BTC</div>
+                <div class="kpi-value" id="kpiPrice">--</div>
+                <div class="kpi-sub" id="kpiPriceSub">--</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Vốn (Equity)</div>
+                <div class="kpi-value" id="kpiEquity">--</div>
+                <div class="kpi-sub" id="kpiEquitySub">--</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Tín hiệu</div>
+                <div class="kpi-value" id="kpiSignal">--</div>
+                <div class="kpi-sub" id="kpiSignalSub">--</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Regime</div>
+                <div class="kpi-value" id="kpiRegime">--</div>
+                <div class="kpi-sub" id="kpiRegimeSub">--</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Tỉ lệ thắng</div>
+                <div class="kpi-value" id="kpiWinRate">--</div>
+                <div class="kpi-sub" id="kpiWinRateSub">--</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Tổng P/L</div>
+                <div class="kpi-value" id="kpiPnl">--</div>
+                <div class="kpi-sub" id="kpiPnlSub">--</div>
+            </div>
+        </div>
+
+        <!-- Row 2: Factors + Decision + Health -->
+        <div class="grid-3col">
+            <!-- Factor Scores -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">📊</span> Nhân tố</span>
+                    <span class="card-badge badge-blue" id="factorPipeline">--</span>
+                </div>
+                <div class="card-body" id="factorBars">
+                    <div class="empty-state"><div class="icon">📊</div>Đang tải...</div>
+                </div>
+            </div>
+
+            <!-- Latest Decision -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">🎯</span> Quyết định</span>
+                    <span class="card-badge badge-blue" id="decisionTime">--</span>
+                </div>
+                <div class="card-body" id="decisionBody">
+                    <div class="empty-state"><div class="icon">🎯</div>Đang tải...</div>
+                </div>
+            </div>
+
+            <!-- Health Check (Realtime) -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">💓</span> Sức khỏe lệnh</span>
+                    <span class="card-badge" id="healthBadge">--</span>
+                </div>
+                <div class="card-body" id="healthBody">
+                    <div class="empty-state"><div class="icon">💓</div>Không có lệnh đang mở</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Equity Chart + Trade History -->
+        <div class="grid-2col">
+            <!-- Equity Chart -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">📈</span> Vốn theo thời gian</span>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="equityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade History -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">📋</span> Lịch sử lệnh</span>
+                    <span class="card-badge badge-blue" id="tradeCount">0</span>
+                </div>
+                <div class="card-body no-pad">
+                    <div class="table-wrap" id="tradeTable">
+                        <div class="empty-state"><div class="icon">📋</div>Chưa có lệnh</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 4: Post-Trade Grades + Regime History -->
+        <div class="grid-2col">
+            <!-- Post-Trade Grades -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">🏆</span> Điểm quyết định (Post-Trade)</span>
+                </div>
+                <div class="card-body no-pad">
+                    <div class="table-wrap" id="gradesTable">
+                        <div class="empty-state"><div class="icon">🏆</div>Chưa có dữ liệu chấm điểm</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Regime History -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><span class="icon">🌊</span> Lịch sử Regime</span>
+                </div>
+                <div class="card-body no-pad">
+                    <div class="table-wrap" id="regimeTable">
+                        <div class="empty-state"><div class="icon">🌊</div>Đang tải...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 5: Live Log -->
+        <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+                <span class="card-title"><span class="icon">📜</span> Log Realtime</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <span class="card-badge badge-green" id="logCount">0 dòng</span>
+                    <div class="tabs" style="margin: 0;">
+                        <button class="tab active" data-filter="important" onclick="setLogFilter('important', this)">Quan trọng</button>
+                        <button class="tab" data-filter="all" onclick="setLogFilter('all', this)">Tất cả</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body no-pad">
+                <div class="log-viewer" id="logViewer">
+                    <div class="empty-state"><div class="icon">📜</div>Đang tải log...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── State ──
+        let equityChart = null;
+        let logFilter = 'important';
+        let refreshInterval = 5000; // 5 seconds
+        let lastDataHash = '';
+
+        // ── Init ──
+        document.addEventListener('DOMContentLoaded', () => {
+            initEquityChart();
+            fetchData();
+            setInterval(fetchData, refreshInterval);
+        });
+
+        // ── Fetch ──
+        async function fetchData() {
+            try {
+                const res = await fetch('/api/all');
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+                
+                document.getElementById('statusDot').className = 'status-dot';
+                document.getElementById('lastUpdate').textContent = 
+                    new Date().toLocaleTimeString('vi-VN') + ' • 5s refresh';
+                
+                updateKPIs(data);
+                updateFactors(data);
+                updateDecision(data);
+                updateHealth(data);
+                updateTradeTable(data);
+                updateGrades(data);
+                updateRegimeTable(data);
+                updateEquityChart(data);
+                updateLog(data);
+            } catch (e) {
+                document.getElementById('statusDot').className = 'status-dot offline';
+                document.getElementById('lastUpdate').textContent = 'Mất kết nối...';
+                console.error('Fetch error:', e);
+            }
+        }
+
+        // ── KPIs ──
+        function updateKPIs(data) {
+            const log = data.log?.parsed || {};
+            const db = data.db || {};
+
+            // Price
+            const features = log.features || [];
+            if (features.length > 0) {
+                const f = features[features.length - 1];
+                document.getElementById('kpiPrice').textContent = '$' + Number(f.close).toLocaleString();
+                document.getElementById('kpiPriceSub').textContent = `ATR: $${f.atr} | ADX: ${f.adx} | RSI: ${f.rsi}`;
+            }
+
+            // Equity
+            const equity = db.equity || [];
+            if (equity.length > 0) {
+                const eq = equity[0];
+                const pnl = (eq.total || 50) - 50;
+                document.getElementById('kpiEquity').textContent = '$' + (eq.total || 50).toFixed(2);
+                document.getElementById('kpiEquity').className = 'kpi-value ' + (pnl >= 0 ? 'positive' : 'negative');
+                document.getElementById('kpiEquitySub').textContent = `P/L: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`;
+            }
+
+            // Signal
+            const decisions = log.decisions || [];
+            if (decisions.length > 0) {
+                const d = decisions[decisions.length - 1];
+                const el = document.getElementById('kpiSignal');
+                el.textContent = d.direction === 'LONG' ? '🟢 MUA' : d.direction === 'SHORT' ? '🔴 BÁN' : '⚪ CHƯA CÓ';
+                el.className = 'kpi-value ' + (d.direction === 'LONG' ? 'positive' : d.direction === 'SHORT' ? 'negative' : 'neutral');
+                document.getElementById('kpiSignalSub').textContent = `Conf: ${d.confidence}% | Edge: ${d.edge}`;
+            }
+
+            // Regime
+            const regimes = log.regimes || [];
+            if (regimes.length > 0) {
+                const r = regimes[regimes.length - 1];
+                document.getElementById('kpiRegime').textContent = r.regime;
+                document.getElementById('kpiRegimeSub').textContent = `Conf: ${r.confidence}%`;
+                
+                const hdr = document.getElementById('headerRegime');
+                hdr.className = 'regime-badge regime-' + r.regime;
+                hdr.textContent = r.regime + ' ' + r.confidence + '%';
+            }
+
+            // Win rate + PnL
+            const stats = db.stats || {};
+            if (stats.total_trades > 0) {
+                document.getElementById('kpiWinRate').textContent = stats.win_rate + '%';
+                document.getElementById('kpiWinRateSub').textContent = `${stats.wins}/${stats.total_trades} lệnh`;
+                
+                const pnlEl = document.getElementById('kpiPnl');
+                pnlEl.textContent = (stats.total_pnl >= 0 ? '+$' : '-$') + Math.abs(stats.total_pnl).toFixed(2);
+                pnlEl.className = 'kpi-value ' + (stats.total_pnl >= 0 ? 'positive' : 'negative');
+                document.getElementById('kpiPnlSub').textContent = `${stats.total_trades} lệnh đã đóng`;
+            } else {
+                document.getElementById('kpiWinRate').textContent = '--';
+                document.getElementById('kpiPnl').textContent = '$0.00';
+            }
+        }
+
+        // ── Factor Bars ──
+        function updateFactors(data) {
+            const factors = data.log?.parsed?.factors || [];
+            if (factors.length === 0) return;
+
+            // Get latest set (last 4 factors from same pipeline)
+            const latest = factors.slice(-4);
+            const container = document.getElementById('factorBars');
+            const pipelineId = latest[0]?.pipeline || '';
+            document.getElementById('factorPipeline').textContent = pipelineId;
+
+            const vnNames = { trend: 'Xu hướng', momentum: 'Động lượng', positioning: 'Vị thế', mean_reversion: 'Hồi quy TB' };
+
+            let html = '';
+            latest.forEach(f => {
+                const score = f.score;
+                const absScore = Math.abs(score);
+                const pct = Math.min(absScore / 1.0 * 50, 50);
+                const cls = score >= 0 ? 'positive' : 'negative';
+                const colorCls = score >= 0 ? 'positive' : 'negative';
+
+                html += `<div class="factor-row">
+                    <span class="factor-name">${vnNames[f.group] || f.group}</span>
+                    <div class="factor-bar-wrap">
+                        <div class="factor-bar-center"></div>
+                        <div class="factor-bar ${cls}" style="width: ${pct}%"></div>
+                    </div>
+                    <span class="factor-score ${colorCls}">${score >= 0 ? '+' : ''}${score.toFixed(3)}</span>
+                    <span class="factor-weight">w=${f.weight}</span>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // ── Decision ──
+        function updateDecision(data) {
+            const decisions = data.log?.parsed?.decisions || [];
+            if (decisions.length === 0) return;
+
+            const d = decisions[decisions.length - 1];
+            const body = document.getElementById('decisionBody');
+            document.getElementById('decisionTime').textContent = d.time?.split(' ')[1]?.substring(0, 8) || '';
+
+            const dirClass = d.direction === 'LONG' ? 'dir-long' : d.direction === 'SHORT' ? 'dir-short' : 'dir-none';
+            const dirVn = d.direction === 'LONG' ? '🟢 MUA' : d.direction === 'SHORT' ? '🔴 BÁN' : '⚪ CHƯA CÓ';
+
+            body.innerHTML = `
+                <div style="text-align: center; margin-bottom: 16px;">
+                    <div style="font-size: 28px; font-weight: 700; margin-bottom: 4px;" class="${dirClass}">${dirVn}</div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">Confidence: ${d.confidence}% | Edge: ${d.edge}</div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div style="text-align: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">RAW SCORE</div>
+                        <div style="font-size: 18px; font-weight: 700; font-family: 'JetBrains Mono', monospace;" class="${d.raw >= 0 ? 'positive' : 'negative'}">${d.raw >= 0 ? '+' : ''}${d.raw.toFixed(3)}</div>
+                    </div>
+                    <div style="text-align: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">NGƯỠNG</div>
+                        <div style="font-size: 18px; font-weight: 700; font-family: 'JetBrains Mono', monospace;">${d.threshold}</div>
+                    </div>
+                </div>`;
+        }
+
+        // ── Health ──
+        function updateHealth(data) {
+            const journal = (data.db?.journal || []).filter(j => j.journal_type === 'HEALTH_CHECK');
+            const body = document.getElementById('healthBody');
+            const badge = document.getElementById('healthBadge');
+
+            if (journal.length === 0) {
+                body.innerHTML = '<div class="empty-state"><div class="icon">💓</div>Không có lệnh đang mở</div>';
+                badge.className = 'card-badge badge-blue';
+                badge.textContent = 'Rảnh';
+                return;
+            }
+
+            const latest = journal[0];
+            const agrees = latest.signal_agrees;
+            badge.className = 'card-badge ' + (agrees ? 'badge-green' : 'badge-orange');
+            badge.textContent = agrees ? 'Tín hiệu OK' : 'Cảnh báo';
+
+            const pnlClass = (latest.unrealized_pnl || 0) >= 0 ? 'positive' : 'negative';
+            const healthClass = agrees ? 'health-ok' : (latest.factors_opposing > 2 ? 'health-danger' : 'health-warn');
+
+            let html = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <span class="health-pill ${healthClass}">${agrees ? '✅ Tín hiệu đúng hướng' : '⚠️ Tín hiệu xung đột'}</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">${latest.timestamp?.substring(11, 19) || ''}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                    <div style="text-align: center; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <div style="font-size: 10px; color: var(--text-muted);">P/L</div>
+                        <div class="${pnlClass}" style="font-weight: 700; font-family: 'JetBrains Mono';">$${(latest.unrealized_pnl || 0).toFixed(4)}</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <div style="font-size: 10px; color: var(--text-muted);">Ủng hộ</div>
+                        <div style="font-weight: 700; color: var(--accent-green);">${latest.factors_supporting || 0} ↑</div>
+                    </div>
+                    <div style="text-align: center; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <div style="font-size: 10px; color: var(--text-muted);">Chống lại</div>
+                        <div style="font-weight: 700; color: var(--accent-red);">${latest.factors_opposing || 0} ↓</div>
+                    </div>
+                </div>`;
+
+            // Recent health checks list
+            const recent = journal.slice(0, 5);
+            html += '<div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">Lịch sử gần đây:</div>';
+            recent.forEach(h => {
+                const icon = h.signal_agrees ? '✅' : '⚠️';
+                const p = (h.unrealized_pnl || 0);
+                html += `<div style="font-size: 11px; font-family: 'JetBrains Mono'; padding: 3px 0; color: var(--text-secondary);">
+                    ${h.timestamp?.substring(11, 19) || '?'} ${icon} $${h.price?.toFixed(0) || '?'} P/L: <span class="${p >= 0 ? 'positive' : 'negative'}">$${p.toFixed(4)}</span> ${h.factors_supporting||0}↑ ${h.factors_opposing||0}↓
+                </div>`;
+            });
+
+            body.innerHTML = html;
+        }
+
+        // ── Trade Table ──
+        function updateTradeTable(data) {
+            const trades = data.db?.trades || [];
+            const container = document.getElementById('tradeTable');
+            document.getElementById('tradeCount').textContent = trades.length + ' lệnh';
+
+            if (trades.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">📋</div>Chưa có lệnh</div>';
+                return;
+            }
+
+            let html = `<table>
+                <thead><tr>
+                    <th>Thời gian</th><th>Loại</th><th>Hướng</th><th>Vào</th>
+                    <th>Ra</th><th>P/L</th><th>P/L%</th><th>Trạng thái</th><th>Edge</th><th>Regime</th>
+                </tr></thead><tbody>`;
+
+            trades.forEach(t => {
+                const dirClass = t.direction === 'LONG' ? 'dir-long' : 'dir-short';
+                const pnl = t.pnl || 0;
+                const pnlClass = pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : 'neutral';
+                const typeLabel = t.trade_type === 'PHANTOM' ? '👻 Ảo' : '💰 Thật';
+                const status = t.status?.replace('CLOSED_', '') || t.status;
+                const time = t.timestamp?.substring(5, 16) || '';
+
+                html += `<tr>
+                    <td>${time}</td>
+                    <td>${typeLabel}</td>
+                    <td class="${dirClass}">${t.direction}</td>
+                    <td>$${(t.entry_price || 0).toLocaleString()}</td>
+                    <td>${t.close_price ? '$' + t.close_price.toLocaleString() : '--'}</td>
+                    <td class="${pnlClass}">$${pnl.toFixed(2)}</td>
+                    <td class="${pnlClass}">${(t.pnl_percent || 0).toFixed(1)}%</td>
+                    <td>${status}</td>
+                    <td>${t.edge_at_entry || '--'}</td>
+                    <td>${t.regime_at_entry || '--'}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // ── Grades ──
+        function updateGrades(data) {
+            const journal = (data.db?.journal || []).filter(j => j.journal_type === 'POST_TRADE' && j.decision_grade);
+            const container = document.getElementById('gradesTable');
+
+            if (journal.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">🏆</div>Chưa có dữ liệu chấm điểm<br><span style="font-size:11px; color: var(--text-muted);">Cần đóng lệnh + đợi 6h tracking</span></div>';
+                return;
+            }
+
+            let html = `<table>
+                <thead><tr>
+                    <th>Trade #</th><th>Vào lệnh</th><th>Thoát lệnh</th><th>Tổng</th>
+                    <th>MFE</th><th>MAE</th><th>Thời gian</th>
+                </tr></thead><tbody>`;
+
+            journal.forEach(j => {
+                html += `<tr>
+                    <td>#${j.trade_id}</td>
+                    <td><span class="grade grade-${j.entry_grade}">${j.entry_grade}</span></td>
+                    <td><span class="grade grade-${j.exit_grade}">${j.exit_grade}</span></td>
+                    <td><span class="grade grade-${j.decision_grade}">${j.decision_grade}</span></td>
+                    <td class="positive">$${(j.max_favorable || 0).toFixed(2)}</td>
+                    <td class="negative">$${(j.max_adverse || 0).toFixed(2)}</td>
+                    <td>${j.timestamp?.substring(5, 16) || ''}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // ── Regime Table ──
+        function updateRegimeTable(data) {
+            const regimes = data.log?.parsed?.regimes || [];
+            const container = document.getElementById('regimeTable');
+
+            if (regimes.length === 0) return;
+
+            let html = `<table>
+                <thead><tr><th>Thời gian</th><th>Regime</th><th>Confidence</th><th>Pipeline</th></tr></thead><tbody>`;
+
+            regimes.slice(-20).reverse().forEach(r => {
+                html += `<tr>
+                    <td>${r.time?.substring(5, 19) || ''}</td>
+                    <td><span class="regime-badge regime-${r.regime}" style="font-size: 11px; padding: 3px 8px;">${r.regime}</span></td>
+                    <td>${r.confidence}%</td>
+                    <td>${r.pipeline || ''}</td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // ── Equity Chart ──
+        function initEquityChart() {
+            const ctx = document.getElementById('equityChart').getContext('2d');
+            equityChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: [], datasets: [{
+                    label: 'Equity (USDT)',
+                    data: [],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.08)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                }]},
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(17, 24, 39, 0.95)',
+                            borderColor: 'rgba(59, 130, 246, 0.3)',
+                            borderWidth: 1,
+                            titleFont: { family: 'JetBrains Mono', size: 11 },
+                            bodyFont: { family: 'JetBrains Mono', size: 12 },
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(42, 48, 80, 0.3)' },
+                            ticks: { color: '#5a6478', font: { size: 10 }, maxTicksLimit: 8 },
+                        },
+                        y: {
+                            grid: { color: 'rgba(42, 48, 80, 0.3)' },
+                            ticks: {
+                                color: '#5a6478',
+                                font: { size: 10, family: 'JetBrains Mono' },
+                                callback: v => '$' + v.toFixed(2),
+                            },
+                        }
+                    },
+                    interaction: { intersect: false, mode: 'index' },
+                }
+            });
+        }
+
+        function updateEquityChart(data) {
+            const snaps = (data.db?.equity || []).slice().reverse();
+            if (snaps.length < 2 || !equityChart) return;
+
+            equityChart.data.labels = snaps.map(s => s.timestamp?.substring(5, 16) || '');
+            equityChart.data.datasets[0].data = snaps.map(s => s.total);
+
+            const current = snaps[snaps.length - 1]?.total || 50;
+            const color = current >= 50 ? '#10b981' : '#ef4444';
+            equityChart.data.datasets[0].borderColor = color;
+            equityChart.data.datasets[0].backgroundColor = color.replace(')', ', 0.08)').replace('rgb', 'rgba');
+
+            equityChart.update('none');
+        }
+
+        // ── Log ──
+        let currentLogFilter = 'important';
+
+        function setLogFilter(filter, btn) {
+            currentLogFilter = filter;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            // Re-render with current data
+            fetchData();
+        }
+
+        function updateLog(data) {
+            const lines = data.log?.lines || [];
+            const container = document.getElementById('logViewer');
+            document.getElementById('logCount').textContent = lines.length + ' dòng';
+
+            let filtered = lines;
+            if (currentLogFilter === 'important') {
+                filtered = lines.filter(l => {
+                    const c = l.content.toLowerCase();
+                    const s = l.source.toLowerCase();
+                    return s.includes('pipeline') || s.includes('decision') || s.includes('regime')
+                        || s.includes('risk') || s.includes('engine') || s.includes('features')
+                        || c.includes('health') || c.includes('trade') || c.includes('milestone')
+                        || c.includes('equity') || c.includes('error') || c.includes('decision')
+                        || c.includes('pipeline [');
+                });
+            }
+
+            let html = '';
+            filtered.forEach(l => {
+                let cls = '';
+                const c = l.content;
+                if (c.includes('Decision:')) cls = 'highlight-decision';
+                else if (c.includes('Trade') || c.includes('trade')) cls = 'highlight-trade';
+                else if (c.includes('Health')) cls = 'highlight-health';
+                else if (c.includes('Regime:')) cls = 'highlight-regime';
+                else if (l.level === 'ERROR') cls = 'highlight-error';
+
+                const time = l.time?.split(' ')[1]?.substring(0, 8) || '';
+                html += `<div class="log-line ${cls}">
+                    <span class="log-time">${time}</span>
+                    <span class="log-source">${l.source}</span>
+                    <span class="log-content">${escapeHtml(c)}</span>
+                </div>`;
+            });
+
+            if (!html) html = '<div class="empty-state">Không có log phù hợp</div>';
+
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
